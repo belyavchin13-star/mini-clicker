@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Clicker</title>
+<style>
+body {
+  background: linear-gradient(135deg,#171738,#39206b);
+  color: white;
+  font-family: Arial;
+  text-align: center;
+  padding: 25px;
+}
+h1 { color: #ffd84d; }
+#coins { font-size: 55px; margin: 25px; }
+button {
+  padding: 15px 25px;
+  margin: 8px;
+  border: none;
+  border-radius: 15px;
+  font-size: 18px;
+  cursor: pointer;
+}
+.main { background: #ffd84d; }
+.shop { background: #67e8a5; }
+</style>
+</head>
+<body>
+
+<h1>💰 MINI CLICKER</h1>
+<p>Твои монеты:</p>
+<div id="coins">0</div>
+
+<button class="main" onclick="clickCoin()">💰 ЗАРАБОТАТЬ</button>
+
+<h2>🏪 МАГАЗИН</h2>
+<p>Сила клика: <span id="power">1</span></p>
+<button class="shop" onclick="upgrade()">
+Купить улучшение — <span id="price">20</span> монет
+</button>
+
+<p>Автодоход: <span id="auto">0</span>/сек.</p>
+<button class="shop" onclick="buyAuto()">
+Купить автодоход — <span id="autoPrice">50</span> монет
+</button>
+
+<script>
+let saved = JSON.parse(localStorage.getItem("miniClicker")) || {};
+
+let coins = saved.coins || 0;
+let power = saved.power || 1;
+let price = saved.price || 20;
+let auto = saved.auto || 0;
+let autoPrice = saved.autoPrice || 50;
+
+function save() {
+  localStorage.setItem("miniClicker", JSON.stringify({
+    coins, power, price, auto, autoPrice
+  }));
+}
+
+function update() {
+  document.getElementById("coins").textContent = Math.floor(coins);
+  document.getElementById("power").textContent = power;
+  document.getElementById("price").textContent = price;
+  document.getElementById("auto").textContent = auto;
+  document.getElementById("autoPrice").textContent = autoPrice;
+  save();
+}
+
+function clickCoin() {
+  coins += power;
+  update();
+}
+
+function upgrade() {
+  if (coins >= price) {
+    coins -= price;
+    power++;
+    price = Math.floor(price * 1.7);
+    update();
+  }
+}
+
+function buyAuto() {
+  if (coins >= autoPrice) {
+    coins -= autoPrice;
+    auto++;
+    autoPrice = Math.floor(autoPrice * 1.8);
+    update();
+  }
+}
+
+setInterval(() => {
+  coins += auto;
+  update();
+}, 1000);
+
+update();
+</script>
+</body>
+</html>
